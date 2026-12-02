@@ -18,16 +18,16 @@ from transformers import AutoModelForCausalLM, AutoTokenizer
 
 DEFAULT_MODEL_ID = "HammadHARahim/healthcare-gpt2-assistant"
 DISCLAIMER = (
-    "**Medical disclaimer.** This assistant provides general healthcare "
-    "information only. It is not a substitute for professional medical advice, "
-    "diagnosis, or treatment. Always talk with a qualified clinician about your "
-    "own health. If this is an emergency, contact local emergency services."
+    "This assistant provides general healthcare information only. It is not a "
+    "substitute for professional medical advice, diagnosis, or treatment. "
+    "Always talk with a qualified clinician about your own health. If this is "
+    "an emergency, contact local emergency services."
 )
 EXAMPLES = [
-    "What are simple habits that can make sleep more regular?",
-    "What does a heart-healthy pattern of eating usually include?",
-    "How does washing hands help limit the spread of common infections?",
-    "What questions are useful to prepare before a routine checkup?",
+    ("Sleep", "What are simple habits that can make sleep more regular?"),
+    ("Food", "What does a heart-healthy pattern of eating usually include?"),
+    ("Handwashing", "How does washing hands help limit the spread of common infections?"),
+    ("Checkups", "What questions are useful to prepare before a routine checkup?"),
 ]
 TURN_MARKER = "### Patient Query:"
 _GENERATE_LOCK = threading.Lock()
@@ -110,7 +110,7 @@ def generate_answer(
 
 
 st.set_page_config(
-    page_title="Healthcare Information Assistant",
+    page_title="Healthcare information assistant",
     page_icon="🩺",
     layout="centered",
 )
@@ -119,20 +119,46 @@ MODEL_ID = resolve_model_id()
 if "messages" not in st.session_state:
     st.session_state.messages = []
 
-st.title("Healthcare Information Assistant")
+st.title("Healthcare information assistant")
 st.write(
     "Ask a general healthcare question. Answers come from a GPT-2 model "
     "fine-tuned on public patient–clinician conversations."
 )
-st.warning(DISCLAIMER)
+st.warning(DISCLAIMER, title="Medical disclaimer")
 
 with st.sidebar:
-    st.header("Decoding settings")
-    max_new_tokens = st.slider("max_new_tokens", min_value=50, max_value=250, value=150, step=10)
-    temperature = st.slider("temperature", min_value=0.2, max_value=1.2, value=0.7, step=0.05)
-    top_p = st.slider("top_p", min_value=0.5, max_value=1.0, value=0.9, step=0.05)
+    st.header("Decoding")
+    max_new_tokens = st.slider(
+        "Reply length (max_new_tokens)",
+        min_value=50,
+        max_value=250,
+        value=150,
+        step=10,
+        help="How many new tokens the model may write.",
+    )
+    temperature = st.slider(
+        "Temperature",
+        min_value=0.2,
+        max_value=1.2,
+        value=0.7,
+        step=0.05,
+        help="Lower is more predictable. Higher varies more.",
+    )
+    top_p = st.slider(
+        "Top p",
+        min_value=0.5,
+        max_value=1.0,
+        value=0.9,
+        step=0.05,
+        help="Cuts off the least likely tokens.",
+    )
     repetition_penalty = st.slider(
-        "repetition_penalty", min_value=1.0, max_value=1.5, value=1.15, step=0.05
+        "Repetition penalty",
+        min_value=1.0,
+        max_value=1.5,
+        value=1.15,
+        step=0.05,
+        help="Discourages repeating the same phrase.",
     )
     st.caption(f"Model: {MODEL_ID}")
     if st.button("Clear conversation"):
@@ -156,20 +182,19 @@ except Exception as exc:
     st.caption(str(exc))
     st.stop()
 
-st.subheader("Example questions")
 example_prompt = None
-left, right = st.columns(2)
-for index, example in enumerate(EXAMPLES):
-    column = left if index % 2 == 0 else right
-    if column.button(example, key=f"example-{index}"):
-        example_prompt = example
+if not st.session_state.messages:
+    with st.container(horizontal=True, wrap=True):
+        for index, (label, question) in enumerate(EXAMPLES):
+            if st.button(label, key=f"example-{index}"):
+                example_prompt = question
 
 for message in st.session_state.messages:
     with st.chat_message(message["role"]):
         st.markdown(message["content"])
 
 if not st.session_state.messages and example_prompt is None:
-    st.info("Ask a question below, or choose an example.")
+    st.caption("Ask a question below, or choose an example.")
 
 typed_prompt = st.chat_input("Ask a general healthcare question")
 prompt = example_prompt if example_prompt else typed_prompt
@@ -201,7 +226,7 @@ if prompt is not None:
                 if not answer:
                     answer = (
                         "The model returned no text. Try the question again, or "
-                        "raise max_new_tokens in the sidebar."
+                        "raise Reply length in the sidebar."
                     )
                 st.markdown(answer)
                 st.session_state.messages.append({"role": "assistant", "content": answer})
