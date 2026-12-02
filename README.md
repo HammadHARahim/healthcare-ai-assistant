@@ -1,0 +1,94 @@
+# Healthcare Information AI Assistant
+
+A decoder-only assistant that answers general healthcare questions. It is a fine-tuned `gpt2` model (124M parameters) trained on a public set of patient–clinician conversations, then served from the Hugging Face Hub by a Streamlit app.
+
+This assistant provides **general healthcare information only**. It is not a substitute for professional medical advice, diagnosis, or treatment.
+
+## Architecture
+
+```text
+lavita/ChatDoctor-HealthCareMagic-100k
+        │  clean, subsample 3,000 rows, 90/10 split, seed 42
+        ▼
+Google Colab T4  ·  training_notebook.ipynb
+        │  shared prompt template, GPT-2 tokenizer, 3-epoch causal LM fine-tune
+        ▼
+Hugging Face Hub  ·  YOUR_HF_USERNAME/healthcare-gpt2-assistant
+        │  AutoModelForCausalLM.from_pretrained
+        ▼
+Streamlit Community Cloud  ·  app.py
+```
+
+Training and the app both use this prompt. The training text also includes the answer and the GPT-2 end-of-text token.
+
+```text
+### Patient Query:
+{question}
+
+### Healthcare Assistant:
+{answer}
+```
+
+| Piece | Choice |
+|---|---|
+| Base model | `gpt2` |
+| Dataset | `lavita/ChatDoctor-HealthCareMagic-100k` (`input` is the question, `output` is the reply) |
+| Subset | 3,000 cleaned rows, 2,700 train / 300 validation, `seed=42` |
+| Objective | Causal language modeling, `max_length=256`, `pad_token=eos_token` |
+| Training | 3 epochs, learning rate `5e-5`, batch size 8, gradient accumulation 2, fp16 on GPU |
+
+## Links
+
+Replace the placeholders after you publish.
+
+- Hugging Face model: https://huggingface.co/HammadHARahim/healthcare-gpt2-assistant
+- Live Streamlit app: set this after Community Cloud assigns the URL
+
+## Train on Google Colab
+
+Training is meant to run on a Colab T4 GPU, not on a laptop.
+
+1. Upload `training_notebook.ipynb` to Colab, or open it from this GitHub repo with Colab.
+2. Choose **Runtime → Change runtime type → T4 GPU**.
+3. In the Colab secrets panel, add a Hugging Face **write** token named `HF_TOKEN` and allow notebook access. The notebook can also ask for the token with a hidden prompt. Do not paste the token into a cell.
+4. Run the notebook from top to bottom. It inspects the dataset, fine-tunes `gpt2`, prints validation loss and perplexity, pushes the model, writes the model card, and reloads the model from the Hub.
+5. Download the executed notebook (**File → Download → Download .ipynb**) and commit that file, with outputs visible, back to this repository.
+
+## Run the app locally
+
+The app loads the Hub model. It does not train.
+
+```bash
+git clone https://github.com/HammadHARahim/healthcare-ai-assistant.git
+cd healthcare-ai-assistant
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+export MODEL_ID="HammadHARahim/healthcare-gpt2-assistant"
+streamlit run app.py
+```
+
+`requirements.txt` installs the CPU build of PyTorch so a local or cloud install does not download CUDA libraries. You can also set `MODEL_ID` by editing `DEFAULT_MODEL_ID` in `app.py`.
+
+## Deploy on Streamlit Community Cloud
+
+1. Push this repository to GitHub on the `main` branch. The required files are `app.py`, `requirements.txt`, `training_notebook.ipynb`, `README.md`, and `.gitignore`.
+2. In Streamlit Community Cloud, create an app from this repo. Set the main file to `app.py` and the branch to `main`.
+3. The default Python version on Community Cloud is 3.12. Leave that selected unless you have a reason to change it.
+4. In **Advanced settings → Secrets**, you can set the model id:
+
+   ```toml
+   MODEL_ID = "HammadHARahim/healthcare-gpt2-assistant"
+   ```
+
+   If `DEFAULT_MODEL_ID` in `app.py` already points at your public model, the secret is optional.
+5. Deploy. The first start downloads the GPT-2 weights (about 500 MB) and can take a minute. Later visits reuse the cached model.
+6. Open the public URL in a private browser window and try at least two healthcare questions. Confirm the medical disclaimer is visible and the replies are only the new assistant text.
+
+CPU inference is slower than the Colab GPU. A reply of 150 tokens can take a little while. The sidebar sliders control `max_new_tokens`, `temperature`, `top_p`, and `repetition_penalty`.
+
+## Medical disclaimer
+
+This assistant provides general healthcare information only. It is not a substitute for professional medical advice, diagnosis, or treatment. Always talk with a qualified clinician about your own health. If this is an emergency, contact local emergency services.
+
+The model is small, was fine-tuned on 3,000 English conversations, and can be incomplete or wrong. Do not use it to decide on diagnosis, medicines, or emergency care.

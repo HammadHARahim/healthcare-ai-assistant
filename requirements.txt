@@ -1,0 +1,7 @@
+# CPU-only PyTorch for Streamlit Community Cloud.
+# The +cpu pin is published on the official CPU wheel index and avoids the
+# multi-gigabyte CUDA build: https://pytorch.org/get-started/locally/
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.15.0+cpu
+transformers>=4.46.0
+streamlit>=1.39.0

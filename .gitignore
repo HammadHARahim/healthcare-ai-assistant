@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+checkpoints/
+healthcare-gpt2-checkpoints/
+healthcare-gpt2-assistant/
+healthcare_model_card.md
+.ipynb_checkpoints/
