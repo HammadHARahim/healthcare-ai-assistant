@@ -8,12 +8,12 @@ This assistant provides **general healthcare information only**. It is not a sub
 
 ```text
 lavita/ChatDoctor-HealthCareMagic-100k
-        │  clean, subsample 3,000 rows, 90/10 split, seed 42
+        │  clean, keep the original 300 validation rows, train on 10,000
         ▼
 Google Colab T4  ·  training_notebook.ipynb
-        │  shared prompt template, GPT-2 tokenizer, 3-epoch causal LM fine-tune
+        │  shared prompt template, GPT-2 tokenizer, 10-epoch causal LM fine-tune
         ▼
-Hugging Face Hub  ·  YOUR_HF_USERNAME/healthcare-gpt2-assistant
+Hugging Face Hub  ·  HammadHARahim/healthcare-gpt2-assistant
         │  AutoModelForCausalLM.from_pretrained
         ▼
 Streamlit Community Cloud  ·  app.py
@@ -33,9 +33,9 @@ Training and the app both use this prompt. The training text also includes the a
 |---|---|
 | Base model | `gpt2` |
 | Dataset | `lavita/ChatDoctor-HealthCareMagic-100k` (`input` is the question, `output` is the reply) |
-| Subset | 3,000 cleaned rows, 2,700 train / 300 validation, `seed=42` |
-| Objective | Causal language modeling, `max_length=256`, `pad_token=eos_token` |
-| Training | 3 epochs, learning rate `5e-5`, batch size 8, gradient accumulation 2, fp16 on GPU |
+| Subset | 10,000 train rows and the original 300 validation rows, `seed=42` |
+| Objective | Causal language modeling, `max_length=512`, `pad_token=eos_token` |
+| Training | 10 epochs, learning rate `5e-5`, batch size 2, gradient accumulation 8, fp16 on GPU |
 
 ## Links
 
