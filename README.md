@@ -11,7 +11,7 @@ lavita/ChatDoctor-HealthCareMagic-100k
         │  clean, keep the original 300 validation rows, train on 10,000
         ▼
 Google Colab T4  ·  training_notebook.ipynb
-        │  shared prompt template, GPT-2 tokenizer, 10-epoch causal LM fine-tune
+        │  shared prompt template, GPT-2 tokenizer, stopped after epoch 4 of 10
         ▼
 Hugging Face Hub  ·  HammadHARahim/healthcare-gpt2-assistant
         │  AutoModelForCausalLM.from_pretrained
@@ -35,11 +35,25 @@ Training and the app both use this prompt. The training text also includes the a
 | Dataset | `lavita/ChatDoctor-HealthCareMagic-100k` (`input` is the question, `output` is the reply) |
 | Subset | 10,000 train rows and the original 300 validation rows, `seed=42` |
 | Objective | Causal language modeling, `max_length=512`, `pad_token=eos_token` |
-| Training | 10 epochs, learning rate `5e-5`, batch size 2, gradient accumulation 8, fp16 on GPU |
+| Training | Planned 10 epochs on a T4. Published weights are epoch 4 (`checkpoint-2500`), learning rate `5e-5`, batch size 2, gradient accumulation 8, fp16 |
+
+## Published model
+
+The Hugging Face repository currently serves epoch 4 of the 10-epoch run. Epoch 5 had started, but it was not saved. The checkpoint was chosen because it had the lowest validation loss. The validation set is the same 300 rows as the first 3-epoch model. Lower is better.
+
+| Epoch | Training loss | Validation loss | Perplexity |
+|---|---:|---:|---:|
+| 1 | 3.2365 | 3.1309 | 22.89 |
+| 2 | 3.0298 | 3.0093 | 20.27 |
+| 3 | 2.9138 | 2.9534 | 19.17 |
+| 4 | 2.8302 | 2.9198 | 18.54 |
+
+| Checkpoint | Validation loss | Perplexity |
+|---|---:|---:|
+| First 3-epoch model | 3.2368 | 25.45 |
+| Published model (epoch 4) | 2.9198 | 18.54 |
 
 ## Links
-
-Replace the placeholders after you publish.
 
 - Hugging Face model: https://huggingface.co/HammadHARahim/healthcare-gpt2-assistant
 - Live Streamlit app: https://healthcare-ai-assistant-jnmcpbyrte3pzxz9rr7k3l.streamlit.app/
@@ -93,4 +107,4 @@ CPU inference is slower than the Colab GPU. A reply of 150 tokens can take a lit
 
 This assistant provides general healthcare information only. It is not a substitute for professional medical advice, diagnosis, or treatment. Always talk with a qualified clinician about your own health. If this is an emergency, contact local emergency services.
 
-The model is small, was fine-tuned on 3,000 English conversations, and can be incomplete or wrong. Do not use it to decide on diagnosis, medicines, or emergency care.
+The model has 124M parameters and was fine-tuned on 10,000 English conversations. It can be incomplete or wrong. Do not use it to decide on diagnosis, medicines, or emergency care.
