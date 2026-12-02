@@ -24,10 +24,22 @@ DISCLAIMER = (
     "an emergency, contact local emergency services."
 )
 EXAMPLES = [
-    ("Sleep", "What are simple habits that can make sleep more regular?"),
-    ("Food", "What does a heart-healthy pattern of eating usually include?"),
-    ("Handwashing", "How does washing hands help limit the spread of common infections?"),
-    ("Checkups", "What questions are useful to prepare before a routine checkup?"),
+    (
+        "Sleep",
+        "I have trouble falling asleep and I wake up during the night. What habits can make sleep more regular?",
+    ),
+    (
+        "Food",
+        "I want to eat in a more heart-healthy way. What does that pattern of eating usually include?",
+    ),
+    (
+        "Handwashing",
+        "I keep catching mild colds. How does washing hands help limit common infections?",
+    ),
+    (
+        "Checkups",
+        "I have a routine checkup coming up. What questions are useful to prepare?",
+    ),
 ]
 TURN_MARKER = "### Patient Query:"
 _GENERATE_LOCK = threading.Lock()
