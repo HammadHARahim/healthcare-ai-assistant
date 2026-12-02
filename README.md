@@ -42,7 +42,7 @@ Training and the app both use this prompt. The training text also includes the a
 Replace the placeholders after you publish.
 
 - Hugging Face model: https://huggingface.co/HammadHARahim/healthcare-gpt2-assistant
-- Live Streamlit app: set this after Community Cloud assigns the URL
+- Live Streamlit app: https://healthcare-ai-assistant-jnmcpbyrte3pzxz9rr7k3l.streamlit.app/
 
 ## Train on Google Colab
 
@@ -72,8 +72,10 @@ streamlit run app.py
 
 ## Deploy on Streamlit Community Cloud
 
+The app is already deployed at https://healthcare-ai-assistant-jnmcpbyrte3pzxz9rr7k3l.streamlit.app/. Pushes to `main` update that same app.
+
 1. Push this repository to GitHub on the `main` branch. The required files are `app.py`, `requirements.txt`, `training_notebook.ipynb`, `README.md`, and `.gitignore`.
-2. In Streamlit Community Cloud, create an app from this repo. Set the main file to `app.py` and the branch to `main`.
+2. The Community Cloud app points at this repo, branch `main`, main file `app.py`. Do not create a second app for later updates.
 3. The default Python version on Community Cloud is 3.12. Leave that selected unless you have a reason to change it.
 4. In **Advanced settings → Secrets**, you can set the model id:
 
